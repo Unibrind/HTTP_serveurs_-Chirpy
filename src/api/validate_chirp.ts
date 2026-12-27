@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { BadRequestError } from "../errors.js";
 
 export async function handlerValidateChirp(req:Request, res:Response){
   const body = req.body.body;
@@ -6,7 +7,7 @@ export async function handlerValidateChirp(req:Request, res:Response){
     return res.status(400).json({ error: "Something went wrong" });
   }
   else if (body.length > 140){
-    throw new Error("Chirp is too long");
+    throw new BadRequestError("Chirp is too long. Max length is 140");
   }
   else {
     const badWords = ["kerfuffle", "sharbert", "fornax"];
