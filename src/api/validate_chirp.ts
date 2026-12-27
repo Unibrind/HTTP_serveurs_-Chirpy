@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
 
-export function handlerValidateChirp(req:Request, res:Response){
+export async function handlerValidateChirp(req:Request, res:Response){
   const body = req.body.body;
   if (typeof body !== "string"){
     return res.status(400).json({ error: "Something went wrong" });
   }
   else if (body.length > 140){
-    return res.status(400).json({ error: "Chirp is too long" });
+    throw new Error("Chirp is too long");
   }
   else {
     const badWords = ["kerfuffle", "sharbert", "fornax"];
