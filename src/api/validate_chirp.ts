@@ -9,6 +9,15 @@ export function handlerValidateChirp(req:Request, res:Response){
     return res.status(400).json({ error: "Chirp is too long" });
   }
   else {
-    return res.status(200).json({ "valid": true });
+    const badWords = ["kerfuffle", "sharbert", "fornax"];
+    const words = body.split(" ");
+    const lowerWords = body.toLowerCase().split(" ");
+
+    for (let i = 0; i < lowerWords.length; i++) {
+      if (badWords.includes(lowerWords[i])){
+        words[i] = "****";
+      }
+    }
+    return res.status(200).json({ "cleanedBody": words.join(" ") });
   }
 }
