@@ -1,8 +1,13 @@
 import { Request, Response } from "express";
+import { createChirp } from "../db/queries/chirps.js";
 import { BadRequestError } from "../errors.js";
 
-export async function handlerValidateChirp(req:Request, res:Response){
-  const body = req.body.body;
+
+export async function handlerCreateChirp(req:Request, res: Response) {
+    const body = req.body.body;
+    const userId = req.body.userId;
+
+
   if (typeof body !== "string"){
     return res.status(400).json({ error: "Something went wrong" });
   }
@@ -19,6 +24,8 @@ export async function handlerValidateChirp(req:Request, res:Response){
         words[i] = "****";
       }
     }
-    return res.status(200).json({ "cleanedBody": words.join(" ") });
+    const cleanText = words.join(" ")
+    const chirp = await createChirp({body:cleanText, userId});
+    res.status(201).json(chirp);
   }
 }
