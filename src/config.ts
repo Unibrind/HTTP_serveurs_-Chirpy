@@ -1,26 +1,46 @@
 process.env.DB_URL
 import { Request, Response, NextFunction } from "express";
+import type { MigrationConfig } from "drizzle-orm/migrator";
 
+
+
+
+const migrationConfig: MigrationConfig = {
+  migrationsFolder: "./src/db/migrations",
+};
 
 
 process.loadEnvFile();
-
 type APIConfig = {
-  fileServerHits: number,
-  dbURL: string;
+  fileServerHits: number;
+  port: number;
 };
 
-export const config: APIConfig = {
-    fileServerHits: 0,
-    dbURL: envOrThrow("DB_URL")
+
+type DBConfig = {
+  url: string;
+  migrationConfig: MigrationConfig;
 };
+
+
+export const config: { api: APIConfig; db: DBConfig } = {
+  api: {
+    fileServerHits: 0,
+    port: Number(envOrThrow("PORT")),
+  },
+  db: {
+    url: envOrThrow("DB_URL"),
+    migrationConfig: migrationConfig,
+  },
+};
+
 
 export function middlewareMetricsInc(
   req: Request,
   res: Response,
   next: NextFunction,
 ) {
-    config.fileServerHits += 1;
+    config.api.fileServerHits += 1;
     next();
 }
 
