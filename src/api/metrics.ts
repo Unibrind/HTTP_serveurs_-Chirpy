@@ -1,5 +1,8 @@
 import{ config } from "../config.js";
 import { Request, Response } from "express";
+import { ForbiddenError } from "../errors.js";
+import { deleteAllUsers } from "../db/queries/users.js";
+
 
 export function handlerMetrics(req: Request, res:Response){
     res.set("Content-Type", "text/html; charset=utf-8");
@@ -13,7 +16,14 @@ export function handlerMetrics(req: Request, res:Response){
 `);
 }
 
-export function handlerReset(req: Request, res: Response) {
-    config.api.fileServerHits = 0;
-    res.sendStatus(200);
+export async function handlerReset(req: Request, res: Response) {
+  if (config.api.platform !== "dev"){
+    throw new ForbiddenError("Reset is forbidden outside of dev environment")
+  }
+  await deleteAllUsers()
+
+  config.api.fileServerHits = 0;
+  res.sendStatus(200);
+
+
 }

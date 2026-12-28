@@ -5,6 +5,7 @@ import { middlewareLogResponse, errorHandler } from "./middleware.js";
 import { middlewareMetricsInc, config } from "./config.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
 import { handlerValidateChirp } from "./api/validate_chirp.js";
+import { handlerCreateUser } from "./api/users.js";
 
 
 
@@ -19,6 +20,7 @@ app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerMetrics);
 app.post("/admin/reset", handlerReset);
 app.post("/api/validate_chirp", handlerValidateChirp);
+app.post("/api/users", handlerCreateUser)
 app.use(errorHandler);
 
 app.listen(config.api.port, () => {

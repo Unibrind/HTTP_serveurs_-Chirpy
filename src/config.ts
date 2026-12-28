@@ -1,4 +1,3 @@
-process.env.DB_URL
 import { Request, Response, NextFunction } from "express";
 import type { MigrationConfig } from "drizzle-orm/migrator";
 
@@ -8,12 +7,13 @@ import type { MigrationConfig } from "drizzle-orm/migrator";
 const migrationConfig: MigrationConfig = {
   migrationsFolder: "./src/db/migrations",
 };
-
-
 process.loadEnvFile();
+
+
 type APIConfig = {
   fileServerHits: number;
   port: number;
+  platform: string;
 };
 
 
@@ -27,6 +27,7 @@ export const config: { api: APIConfig; db: DBConfig } = {
   api: {
     fileServerHits: 0,
     port: Number(envOrThrow("PORT")),
+    platform: envOrThrow("PLATFORM")
   },
   db: {
     url: envOrThrow("DB_URL"),
