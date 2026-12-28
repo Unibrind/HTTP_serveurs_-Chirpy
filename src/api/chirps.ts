@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
-import { createChirp } from "../db/queries/chirps.js";
+import { createChirp, getChirps  } from "../db/queries/chirps.js";
 import { BadRequestError } from "../errors.js";
+
 
 
 export async function handlerCreateChirp(req:Request, res: Response) {
     const body = req.body.body;
     const userId = req.body.userId;
-
 
   if (typeof body !== "string"){
     return res.status(400).json({ error: "Something went wrong" });
@@ -28,4 +28,10 @@ export async function handlerCreateChirp(req:Request, res: Response) {
     const chirp = await createChirp({body:cleanText, userId});
     res.status(201).json(chirp);
   }
+}
+
+
+export async function handlerGetChirps(req: Request, res: Response) {
+    const chirps = await getChirps();
+    res.status(200).json(chirps);
 }
