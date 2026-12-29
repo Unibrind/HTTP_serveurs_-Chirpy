@@ -15,6 +15,13 @@
       "when": 1798486461714,
       "tag": "0001_demonic_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798555725089,
+      "tag": "0002_nasty_sentinels",
+      "breakpoints": true
     }
   ]
 }
