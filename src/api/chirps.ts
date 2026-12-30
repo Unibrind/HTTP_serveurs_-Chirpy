@@ -1,12 +1,20 @@
 import { Request, Response } from "express";
 import { createChirp, getChirps, getChirp } from "../db/queries/chirps.js";
-import { BadRequestError, NotFoundError } from "../errors.js";
-
+import { BadRequestError, NotFoundError, UnauthorizedError } from "../errors.js";
+import { getBearerToken, validateJWT } from "../auth.js";
+import { config } from "../config.js";
 
 
 export async function handlerCreateChirp(req:Request, res: Response) {
-    const body = req.body.body;
-    const userId = req.body.userId;
+  const body = req.body.body;
+  let userId: string;
+
+  try {
+      const token = getBearerToken(req);
+      userId = validateJWT(token, config.api.jwtSecret);
+  } catch (error) {
+      throw new UnauthorizedError("Invalid token");
+  }
 
   if (typeof body !== "string"){
     return res.status(400).json({ error: "Something went wrong" });

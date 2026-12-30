@@ -1,7 +1,9 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
-import type { JwtPayload } from "jsonwebtoken";
 import { BadRequestError } from "./errors.js";
+
+import type { JwtPayload } from "jsonwebtoken";
+import type { Request } from "express";
 
 
 
@@ -58,4 +60,10 @@ export function extractBearerToken(authorization: string | undefined): string {
         throw new BadRequestError("Invalid Token")
     }
     return token;
+}
+
+
+export function getBearerToken(req: Request): string{
+    const header = req.get("Authorization");
+    return extractBearerToken(header);
 }
