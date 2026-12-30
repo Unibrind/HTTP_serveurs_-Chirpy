@@ -1,4 +1,8 @@
 import argon2 from "argon2";
+import jwt from "jsonwebtoken";
+import type { JwtPayload } from "jsonwebtoken";
+
+
 
 
 export async function hashPassword(password: string): Promise<string> {
@@ -8,4 +12,32 @@ export async function hashPassword(password: string): Promise<string> {
 
 export async function checkPasswordHash(password: string, hash: string): Promise<boolean> {
     return await argon2.verify(hash, password);
+}
+
+
+
+type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
+export function makeJWT(userID: string, expiresIn: number, secret: string): string{
+    const iat = Math.floor(Date.now() / 1000);
+    const payload = {
+        iss: "chirpy",
+        sub: userID,
+        iat: iat,
+        exp: iat + expiresIn
+    }
+    return jwt.sign(payload, secret)
+}
+
+
+export function validateJWT(tokenString: string, secret: string): string {
+    const decodedPayload = jwt.verify(tokenString, secret);
+
+    if (typeof decodedPayload === "string") {
+        throw new Error("Invalid token");
+    }
+    
+    if (!decodedPayload.sub){
+        throw new Error("Token payload is missing the user ID")
+    }
+    return decodedPayload.sub
 }
