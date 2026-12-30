@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { makeJWT, validateJWT, hashPassword, checkPasswordHash } from "./auth.js";
+import { makeJWT, validateJWT, hashPassword, checkPasswordHash, extractBearerToken } from "./auth.js";
+import { BadRequestError } from "./errors.js";
 
 
 
@@ -44,5 +45,24 @@ describe("JWT", () => {
     it("vérifier que les tokens expirés sont rejetés", () => {
         const token = makeJWT(userID, -1, secret);
         expect(() => validateJWT(token, secret)).toThrow();
+    });
+});
+
+
+
+describe("Bearer Token", () => {
+    const authorization = "Bearer abc123";
+    
+    it("Vérifier que le résultat correspond", () => {
+        const token  = extractBearerToken(authorization);
+        expect(token).toBe("abc123");
+    });
+
+    it("Vérifier que cet appel déclenche une erreur", () => {
+        expect(() => extractBearerToken(undefined)).toThrow(BadRequestError);;
+    });
+
+    it("Vérifier que cet appel déclenche une erreur", () => {
+        expect(() => extractBearerToken("Basic abc123")).toThrow(BadRequestError);;
     });
 });

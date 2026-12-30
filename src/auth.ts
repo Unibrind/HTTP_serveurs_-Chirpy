@@ -1,6 +1,7 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
+import { BadRequestError } from "./errors.js";
 
 
 
@@ -40,4 +41,21 @@ export function validateJWT(tokenString: string, secret: string): string {
         throw new Error("Token payload is missing the user ID")
     }
     return decodedPayload.sub
+}
+
+
+export function extractBearerToken(authorization: string | undefined): string {
+    if (!authorization){
+        throw new BadRequestError("Authorization header is required");
+    }
+
+    if (!authorization.startsWith("Bearer ")){
+        throw new BadRequestError("Invalid authorization header");
+    }
+
+    const token = authorization.slice(7).trim();
+    if(!token){
+        throw new BadRequestError("Invalid Token")
+    }
+    return token;
 }
