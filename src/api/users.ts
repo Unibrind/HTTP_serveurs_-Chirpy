@@ -1,10 +1,10 @@
 import { Request, Response } from "express";
 import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, checkPasswordHash,makeJWT, makeRefreshToken } from "../auth.js";
+import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken } from "../auth.js";
 import { User } from "../db/schema.js";
 import { UnauthorizedError } from "../errors.js";
 import { config } from "../config.js";
-import { createRefreshToken } from "../db/queries/refresh_tokens.js";
+import { createRefreshToken, userForRefreshToken, revokeRefreshToken } from "../db/queries/refresh_tokens.js";
 
 
 
@@ -69,4 +69,23 @@ export async function handlerLogin(req: Request, res: Response) {
         refreshToken: refreshToken
     };
     res.status(200).json(userResponse);
+}
+
+
+export async function handlerRefresh(req: Request, res: Response) {
+    const token = getBearerToken(req);
+    const user = await userForRefreshToken(token);
+    if (!user){
+        throw new UnauthorizedError("Invalid refresh token");
+    }
+    const JWT = makeJWT(user.users.id, 3600, config.api.jwtSecret);
+
+    res.status(200).json({ token: JWT });
+}
+
+
+export async function handlerRevoke(req: Request, res: Response) {
+    const token = getBearerToken(req);
+    await revokeRefreshToken(token);
+    res.sendStatus(204);
 }
