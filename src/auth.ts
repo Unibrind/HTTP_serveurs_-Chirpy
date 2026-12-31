@@ -1,8 +1,7 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
 import { randomBytes } from "crypto";
-import { BadRequestError } from "./errors.js";
-
+import { UnauthorizedError } from "./errors.js";
 import type { JwtPayload } from "jsonwebtoken";
 import type { Request } from "express";
 
@@ -34,31 +33,38 @@ export function makeJWT(userID: string, expiresIn: number, secret: string): stri
 
 
 export function validateJWT(tokenString: string, secret: string): string {
-    const decodedPayload = jwt.verify(tokenString, secret);
+    let decodedPayload: JwtPayload | string;
+
+    try {
+        decodedPayload = jwt.verify(tokenString, secret);
+    } catch (error) {
+        throw new UnauthorizedError("Invalid token");
+    }
 
     if (typeof decodedPayload === "string") {
-        throw new Error("Invalid token");
+        throw new UnauthorizedError("Invalid token");
     }
-    
-    if (!decodedPayload.sub){
-        throw new Error("Token payload is missing the user ID")
+
+    if (!decodedPayload.sub) {
+        throw new UnauthorizedError("Token payload is missing the user ID");
     }
-    return decodedPayload.sub
+
+    return decodedPayload.sub;
 }
 
 
 export function extractBearerToken(authorization: string | undefined): string {
     if (!authorization){
-        throw new BadRequestError("Authorization header is required");
+        throw new UnauthorizedError("Authorization header is required");
     }
 
     if (!authorization.startsWith("Bearer ")){
-        throw new BadRequestError("Invalid authorization header");
+        throw new UnauthorizedError("Invalid authorization header");
     }
 
     const token = authorization.slice(7).trim();
     if(!token){
-        throw new BadRequestError("Invalid Token")
+        throw new UnauthorizedError("Invalid Token")
     }
     return token;
 }

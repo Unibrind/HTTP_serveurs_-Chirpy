@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken } from "../auth.js";
+import { createUser, getUserByEmail, updateUser } from "../db/queries/users.js";
+import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken, validateJWT } from "../auth.js";
 import { User } from "../db/schema.js";
 import { UnauthorizedError } from "../errors.js";
 import { config } from "../config.js";
@@ -88,4 +88,22 @@ export async function handlerRevoke(req: Request, res: Response) {
     const token = getBearerToken(req);
     await revokeRefreshToken(token);
     res.sendStatus(204);
+}
+
+
+export async function handlerUpdateUser(req: Request, res: Response) {
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.api.jwtSecret);
+    const email = req.body.email;
+    const password = req.body.password;
+    const hashedPassword = await hashPassword(password);
+    const user = await updateUser(userId, email, hashedPassword);
+
+    const userResponse = {
+        id: user.id,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+        email: user.email
+    }
+    res.status(200).json(userResponse);
 }
