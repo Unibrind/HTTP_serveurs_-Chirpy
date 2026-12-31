@@ -1,9 +1,10 @@
 import { Request, Response } from "express";
 import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, checkPasswordHash,makeJWT } from "../auth.js";
+import { hashPassword, checkPasswordHash,makeJWT, makeRefreshToken } from "../auth.js";
 import { User } from "../db/schema.js";
 import { UnauthorizedError } from "../errors.js";
 import { config } from "../config.js";
+import { createRefreshToken } from "../db/queries/refresh_tokens.js";
 
 
 
@@ -32,6 +33,7 @@ export async function handlerCreateUser(req:Request, res: Response) {
 
 type LoginResponse = UserResponse & {
     token: string;
+    refreshToken: string;
 };
 
 export async function handlerLogin(req: Request, res: Response) {
@@ -39,33 +41,32 @@ export async function handlerLogin(req: Request, res: Response) {
     const password = req.body.password;
     const user = await getUserByEmail(email);
     
-
     if (!user) {
         throw new UnauthorizedError("Incorrect email or password");
     }
-
 
     const passwordMatch = await checkPasswordHash(password, user.hashedPassword);
     if (!passwordMatch) {
         throw new UnauthorizedError("Incorrect email or password");
     }
 
+    const JWT = makeJWT(user.id, 3600, config.api.jwtSecret);
+    const refreshToken = makeRefreshToken();
+    const expiresAt = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+    await createRefreshToken({
+        token: refreshToken,
+        userId: user.id,
+        expiresAt: expiresAt,
+        revokedAt: null
+    })
 
-    let expiresInSeconds = req.body.expiresInSeconds;
-    if (expiresInSeconds === undefined){
-        expiresInSeconds = 3600;
-    } else {
-         expiresInSeconds = Math.min(expiresInSeconds, 3600);
-    }
-
-
-    const JWT = makeJWT(user.id, expiresInSeconds, config.api.jwtSecret);
     const userResponse: LoginResponse = {
         id: user.id,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
         email: user.email,
-        token: JWT
+        token: JWT,
+        refreshToken: refreshToken
     };
     res.status(200).json(userResponse);
 }

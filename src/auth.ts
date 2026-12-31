@@ -1,5 +1,6 @@
 import argon2 from "argon2";
 import jwt from "jsonwebtoken";
+import { randomBytes } from "crypto";
 import { BadRequestError } from "./errors.js";
 
 import type { JwtPayload } from "jsonwebtoken";
@@ -66,4 +67,10 @@ export function extractBearerToken(authorization: string | undefined): string {
 export function getBearerToken(req: Request): string{
     const header = req.get("Authorization");
     return extractBearerToken(header);
+}
+
+
+export function makeRefreshToken(): string {
+    const hexEncoded = randomBytes(32).toString("hex");
+    return hexEncoded;
 }

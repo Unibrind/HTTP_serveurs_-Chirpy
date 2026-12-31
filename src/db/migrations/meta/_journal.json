@@ -22,6 +22,13 @@
       "when": 1798555725089,
       "tag": "0002_nasty_sentinels",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798675151734,
+      "tag": "0003_fancy_ken_ellis",
+      "breakpoints": true
     }
   ]
 }
