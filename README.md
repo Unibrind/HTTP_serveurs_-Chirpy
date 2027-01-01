@@ -1,0 +1,1 @@
+[![Boot.dev Learn HTTP Servers in TypeScript certificate](https://api.boot.dev/v1/static/certificate/5bd706c0-43e1-464e-a85e-b8ddd48f989c)](https://www.boot.dev/certificates/5bd706c0-43e1-464e-a85e-b8ddd48f989c)
