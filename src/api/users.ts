@@ -23,7 +23,8 @@ export async function handlerCreateUser(req:Request, res: Response) {
         id: user.id,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
-        email: user.email
+        email: user.email,
+        isChirpyRed: user.isChirpyRed,
     };
 
     res.status(201).json(userResponse);
@@ -66,7 +67,8 @@ export async function handlerLogin(req: Request, res: Response) {
         updatedAt: user.updatedAt,
         email: user.email,
         token: JWT,
-        refreshToken: refreshToken
+        refreshToken: refreshToken,
+        isChirpyRed: user.isChirpyRed,
     };
     res.status(200).json(userResponse);
 }
@@ -103,7 +105,8 @@ export async function handlerUpdateUser(req: Request, res: Response) {
         id: user.id,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
-        email: user.email
+        email: user.email,
+        isChirpyRed: user.isChirpyRed,
     }
     res.status(200).json(userResponse);
 }

@@ -1,5 +1,6 @@
 import "./db/migrate.js";
 import express from "express";
+import { handlerPolkaWebhook } from "./api/polka.js";
 import { handlerReadiness } from "./api/readiness.js";
 import { middlewareMetricsInc, config } from "./config.js";
 import { handlerMetrics, handlerReset } from "./api/metrics.js";
@@ -29,6 +30,7 @@ app.put("/api/users", handlerUpdateUser);
 app.post("/api/login", handlerLogin);
 app.post("/api/refresh", handlerRefresh);
 app.post("/api/revoke", handlerRevoke);
+app.post("/api/polka/webhooks", handlerPolkaWebhook);
 app.use(errorHandler);
 
 app.listen(config.api.port, () => {
